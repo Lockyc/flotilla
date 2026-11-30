@@ -93,10 +93,9 @@ handed in and an Unsorted document take their window's session, a document opene
 takes that tab's, and a document or group moved elsewhere takes its new place's unless it sets
 its own.
 
-A document is open once per session across every window: two heads or tabs naming the same
-document in the same session are a config error, and the same document can be open in two
-sessions at once, in two places: a group, or a window's Unsorted, lists a document once in any
-session.
+A document opens once per session across every window, so two heads or tabs naming it in the
+same session are a config error. It can be open in two sessions at once, but only in two
+different places: a group, or a window's Unsorted, lists a document once whatever its session.
 
 **Global**
 
