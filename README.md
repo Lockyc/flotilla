@@ -18,7 +18,9 @@ opened from it listed beneath, and every document open in exactly one place. mac
 [latest release](https://github.com/lockyc/flotilla/releases/latest), unzip, and move
 `flotilla.app` to `/Applications`. Releases are signed and notarized.
 
-**Or build from source** into `~/.flotilla` (needs Rust and the Xcode Command Line Tools):
+**Or build from source** (needs git, Rust and the Xcode Command Line Tools): this keeps a source
+clone in `~/.flotilla`, installs the Tauri CLI if it's missing and installs `flotilla.app` to
+`/Applications`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/lockyc/flotilla/main/install.sh | bash
