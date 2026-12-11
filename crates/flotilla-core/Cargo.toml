@@ -8,7 +8,7 @@ publish = false
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
 url = "2"
-shell-core = { git = "https://github.com/Lockyc/shell-core", rev = "a4e9541e93157539cf2fd63f28422629fbb86134", default-features = false }
+shell-core = { git = "https://github.com/Lockyc/shell-core", rev = "497ab1fe549cebfd99d881b7480e3a8339178523", default-features = false }
 config-core = { git = "https://github.com/Lockyc/config-core", rev = "8a7ce6e296d3a2fb339981814228dc4346947437" }
 
 [dev-dependencies]
