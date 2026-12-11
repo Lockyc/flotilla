@@ -76,9 +76,6 @@ pub struct WindowExtras {
     pub open_tabs_section: Option<bool>,
     /// The login session the window's groups and documents open in, unless they set their own.
     pub session: Option<String>,
-    /// The `[[window.tab]]`s: documents in no group (the window's Unsorted).
-    #[serde(rename = "tab")]
-    pub unsorted: Vec<DocTab>,
 }
 
 /// A `[[window.group]]`'s own keys, beside config-core's `name` and `tab`.
@@ -132,6 +129,7 @@ impl Default for Config {
                 colour: None,
                 open_on_start: true,
                 groups: vec![],
+                tabs: vec![],
                 extra: WindowExtras::default(),
             }],
             density: Density::Comfortable,
@@ -173,7 +171,8 @@ impl Config {
             .map(|w| ConfigWindow {
                 title: w.title.clone(),
                 store: self.window_store(w),
-                unsorted: w.extra.unsorted.iter().map(config_tab).collect(),
+                // The `[[window.tab]]`s, config-core's `Window::tabs`: documents in no group.
+                unsorted: w.tabs.iter().map(config_tab).collect(),
                 groups: w
                     .groups
                     .iter()
@@ -248,8 +247,7 @@ pub fn parse(src: &str) -> Result<Config, String> {
         let window_store = cfg.window_store(w);
         let under = |own: &Option<String>, place: &str| resolve([own.as_deref(), Some(place)]);
         let unsorted = w
-            .extra
-            .unsorted
+            .tabs
             .iter()
             .map(|t| {
                 let at = format!("`{}` (window `{window}`)", t.title.trim());
@@ -389,7 +387,7 @@ mod tests {
         assert_keys(loose, &TAB_KEYS, "[[window.tab]]");
         let cfg = parse(&example).unwrap();
         assert_eq!(cfg.windows[0].groups[0].tabs.len(), 1);
-        assert_eq!(cfg.windows[0].extra.unsorted.len(), 1);
+        assert_eq!(cfg.windows[0].tabs.len(), 1);
     }
 
     #[test]
