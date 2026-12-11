@@ -2,77 +2,42 @@
 
 # flotilla
 
-[![Release](https://img.shields.io/github/v/release/lockyc/flotilla?sort=semver&label=release)](https://github.com/lockyc/flotilla/releases/latest)
-![Platform](https://img.shields.io/badge/platform-macOS-555)
-![Rust](https://img.shields.io/badge/rust-CE412B?logo=rust&logoColor=white)
-![Tauri](https://img.shields.io/badge/Tauri%20v2-24C8DB?logo=tauri&logoColor=white)
-[![License](https://img.shields.io/github/license/lockyc/flotilla)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/lockyc/flotilla?sort=semver&label=release)](https://github.com/lockyc/flotilla/releases/latest) ![Platform](https://img.shields.io/badge/platform-macOS-555) ![Rust](https://img.shields.io/badge/rust-CE412B?logo=rust&logoColor=white) ![Tauri](https://img.shields.io/badge/Tauri%20v2-24C8DB?logo=tauri&logoColor=white) [![License](https://img.shields.io/github/license/lockyc/flotilla)](LICENSE)
 
-Stop losing track of which Drive folder is open and which of its docs already are. flotilla gives
-each piece of work a **group**: a head tab, usually a Google Drive folder, with the documents
-opened from it listed beneath, and every document open in exactly one place. macOS.
+Stop losing track of which Drive folder is open and which of its docs already are. flotilla gives each piece of work a **group**: a head tab, usually a Google Drive folder, with the documents opened from it listed beneath, and every document open in exactly one place. macOS.
 
 ## Install
 
-**Download:** grab `flotilla-<version>-macos.zip` from the
-[latest release](https://github.com/lockyc/flotilla/releases/latest), unzip, and move
-`flotilla.app` to `/Applications`. Releases are signed and notarized.
+**Download:** grab `flotilla-<version>-macos.zip` from the [latest release](https://github.com/lockyc/flotilla/releases/latest), unzip, and move `flotilla.app` to `/Applications`. Releases are signed and notarized.
 
-**Or build from source** (needs git, Rust and the Xcode Command Line Tools): this keeps a source
-clone in `~/.flotilla`, installs the Tauri CLI if it's missing and installs `flotilla.app` to
-`/Applications`:
+**Or build from source** (needs git, Rust and the Xcode Command Line Tools): this keeps a source clone in `~/.flotilla`, installs the Tauri CLI if it's missing and installs `flotilla.app` to `/Applications`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/lockyc/flotilla/main/install.sh | bash
 ```
 
-flotilla updates itself: on launch, every 6 hours, and from **flotilla ▸ Check for Updates…**, an
-*Update available* bar offers **Update & Relaunch**. Nothing installs without your approval, and
-each update's signature is checked first.
+flotilla updates itself: on launch, every 6 hours, and from **flotilla ▸ Check for Updates…**, an *Update available* bar offers **Update & Relaunch**. Nothing installs without your approval, and each update's signature is checked first.
 
 ## First run
 
-Paste a Drive folder or document link into the field at the top of the sidebar (**⌘N**): it opens
-as a group. Sign in to Google in that tab. Documents you open from it join the group.
+Paste a Drive folder or document link into the field at the top of the sidebar (**⌘N**): it opens as a group. Sign in to Google in that tab. Documents you open from it join the group.
 
 ## Features
 
-- **Groups form as you work.** Any tab can head a group, and a document link clicked in any tab of
-  a group opens as a member of that group, with no setup. Every group and document is kept in the
-  [config](#configuration), where it can also be edited by hand.
-- **Each document is open once.** Opening a document that is already open, in any group or
-  window, brings up the existing tab instead of a second copy.
-- **Windows.** Each window holds its own groups. **Window ▸ New Window…** (**⌥⌘N**) adds one;
-  right-click a window's title row to rename, recolour or delete it. A closed window stays in the
-  **Window** menu and reopens as it was.
-- **Pop out** any tab into its own window (**⌘⇧O**); closing that window (**⌘W**) puts the tab
-  back in its group.
-- **The sidebar** marks each document as a Doc, Sheet, Slides deck, Form or Drive folder, and
-  search covers every group. Right-click a row, or use the **Group** menu, to rename, move,
-  re-home or remove it; drag a document onto another group to move it there. Collapse the
-  sidebar (**⌃⌘S**) and rest the pointer on the window's left edge to slide it back in.
-- **Unload and reopen.** **⌘W** unloads the active tab and keeps its row; **Unload Group** unloads
-  a whole group and **Unload All** (the stacked dots above the
-  sidebar, or **Group ▸ Unload All**) every tab in the window. **⌘⇧⌫** closes a group, and **Group ▸ Recent** reopens it with its documents.
-- **Restored on relaunch** — every group comes back with its head, its documents and its
-  popped-out windows, and the tabs that were loaded load again.
-- **Downloads** — **File ▸ Download** in a Doc, Sheet or Slides deck saves to `~/Downloads`, and
-  the downloads button beside the link field lists recent ones.
-- **Links from other apps.** `open -a flotilla <link>`, or a link router, hands flotilla a link. A
-  folder or page opens as a new group and a document already open is brought up. Any other
-  document opens under **Unsorted**, then moves into the group whose Drive folder holds it once
-  Google says where it lives — which needs **Group ▸ Connect Google Account…**: it signs in
-  through your browser and can see your Drive files' details, never their contents. A link that
-  can't open waits under **Incoming** until you place or dismiss it.
-- **Names and homes are yours.** A new group or document is named by its page's title once it
-  loads; after that the name stays as written. **Set Home to Current Page** makes the page a tab
-  has browsed to its home.
+- **Groups form as you work.** Any tab can head a group, and a document link clicked in any tab of a group opens as a member of that group, with no setup. Every group and document is kept in the [config](#configuration), where it can also be edited by hand.
+- **Each document is open once.** Opening a document that is already open, in any group or window, brings up the existing tab instead of a second copy.
+- **Windows.** Each window holds its own groups. **Window ▸ New Window…** (**⌥⌘N**) adds one; right-click a window's title row to rename, recolour or delete it. A closed window stays in the **Window** menu and reopens as it was.
+- **Pop out** any tab into its own window (**⌘⇧O**); closing that window (**⌘W**) puts the tab back in its group.
+- **The sidebar** marks each document as a Doc, Sheet, Slides deck, Form or Drive folder, and search covers every group. Right-click a row, or use the **Group** menu, to rename, move, re-home or remove it; drag a document onto another group to move it there. Collapse the sidebar (**⌃⌘S**) and rest the pointer on the window's left edge to slide it back in.
+- **Unload and reopen.** **⌘W** unloads the active tab and keeps its row; **Unload Group** unloads a whole group and **Unload All** (the stacked dots above the sidebar, or **Group ▸ Unload All**) every tab in the window. **⌘⇧⌫** closes a group, and **Group ▸ Recent** reopens it with its documents.
+- **Restored on relaunch** — every group comes back with its head, its documents and its popped-out windows, and the tabs that were loaded load again.
+- **Downloads** — **File ▸ Download** in a Doc, Sheet or Slides deck saves to `~/Downloads`, and the downloads button beside the link field lists recent ones.
+- **Links from other apps.** `open -a flotilla <link>`, or a link router, hands flotilla a link. A folder or page opens as a new group and a document already open is brought up. Any other document opens under **Unsorted**, then moves into the group whose Drive folder holds it once Google says where it lives — which needs **Group ▸ Connect Google Account…**: it signs in through your browser and can see your Drive files' details, never their contents. A link that can't open waits under **Incoming** until you place or dismiss it.
+- **Names and homes are yours.** A new group or document is named by its page's title once it loads; after that the name stays as written. **Set Home to Current Page** makes the page a tab has browsed to its home.
 
 ## Configuration
 
-`~/.config/flotilla/config.toml` (or the file `FLOTILLA_CONFIG` names). **Config ▸ Edit Config**
-opens it, writing a starter file first if there is none. Saving hot-reloads; a file that doesn't
-parse keeps the last good config and shows the error in the sidebar.
+`~/.config/flotilla/config.toml` (or the file `FLOTILLA_CONFIG` names). **Config ▸ Edit Config** opens it, writing a starter file first if there is none. Saving hot-reloads; a file that doesn't parse keeps the last good config and shows the error in the sidebar.
 
 ```toml
 [[window]]
@@ -86,16 +51,9 @@ parse keeps the last good config and shows the error in the sidebar.
       url   = "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrSt04/edit"
 ```
 
-**Sessions.** `session` names the login a document opens in; another session is another account,
-signed in apart. It can be set app-wide, on a window, a group or a document, and the most specific
-one set wins (a blank one falls through); with none set it is `"default"`. A new group, a link
-handed in and an Unsorted document take their window's session, a document opened from a tab
-takes that tab's, and a document or group moved elsewhere takes its new place's unless it sets
-its own.
+**Sessions.** `session` names the login a document opens in; another session is another account, signed in apart. It can be set app-wide, on a window, a group or a document, and the most specific one set wins (a blank one falls through); with none set it is `"default"`. A new group, a link handed in and an Unsorted document take their window's session, a document opened from a tab takes that tab's, and a document or group moved elsewhere takes its new place's unless it sets its own.
 
-A document opens once per session across every window, so two heads or tabs naming it in the
-same session are a config error. It can be open in two sessions at once, but only in two
-different places: a group, or a window's Unsorted, lists a document once whatever its session.
+A document opens once per session across every window, so two heads or tabs naming it in the same session are a config error. It can be open in two sessions at once, but only in two different places: a group, or a window's Unsorted, lists a document once whatever its session.
 
 **Global**
 
@@ -133,8 +91,7 @@ different places: a group, or a window's Unsorted, lists a document once whateve
 | `detached` | `false` | The head is popped out; reopens in its own window. |
 | `named` | `false` | `name` is yours and stays as written. Renaming the group in the sidebar sets it; renaming it to nothing clears it. |
 
-**`[[window.group.tab]]`**, and **`[[window.tab]]`** — a document in no group, listed under
-**Unsorted**
+**`[[window.group.tab]]`**, and **`[[window.tab]]`** — a document in no group, listed under **Unsorted**
 
 | Key | Default | What it does |
 |---|---|---|
@@ -146,15 +103,9 @@ different places: a group, or a window's Unsorted, lists a document once whateve
 
 ## For link routers
 
-flotilla takes `flotilla://open?window=<title>&group=<name>&url=<link>`, every value
-percent-encoded. `window` names the window to take the link (else the last focused one), and
-`group` the group in it a document joins (else it opens under Unsorted). Launch it with
-`open -b au.lsjc.flotilla '<that URL>'`.
+flotilla takes `flotilla://open?window=<title>&group=<name>&url=<link>`, every value percent-encoded. `window` names the window to take the link (else the last focused one), and `group` the group in it a document joins (else it opens under Unsorted). Launch it with `open -b au.lsjc.flotilla '<that URL>'`.
 
-The windows and their groups are published in
-`~/Library/Application Support/au.lsjc.flotilla/windows.json`, written at launch and whenever they
-change. Windows are in config order and groups in sidebar order; `colour` is `null` for a window
-without one:
+The windows and their groups are published in `~/Library/Application Support/au.lsjc.flotilla/windows.json`, written at launch and whenever they change. Windows are in config order and groups in sidebar order; `colour` is `null` for a window without one:
 
 ```json
 {"version":1,"windows":[{"title":"Work","colour":"#2a6f4e","groups":["Planning","Reports"]}]}
@@ -162,9 +113,7 @@ without one:
 
 ## Limits
 
-Google Docs, Sheets, Slides, Forms and Drive files are recognised as documents; other sites open
-as ordinary tabs, and links to them leave flotilla for your default browser. Content runs in
-WKWebView (Safari's engine), so Chrome extensions and Docs offline mode are not available.
+Google Docs, Sheets, Slides, Forms and Drive files are recognised as documents; other sites open as ordinary tabs, and links to them leave flotilla for your default browser. Content runs in WKWebView (Safari's engine), so Chrome extensions and Docs offline mode are not available.
 
 ## Status
 
@@ -172,11 +121,7 @@ Early, `0.x`. What's next: [docs/FOLLOWUPS.md](docs/FOLLOWUPS.md).
 
 ## Related
 
-flotilla's siblings share its sidebar, config and app shell:
-[warden](https://github.com/lockyc/warden) — terminals,
-[curator](https://github.com/lockyc/curator) — browser tabs,
-[lector](https://github.com/lockyc/lector) — local doc sites.
-[Manicule](https://github.com/lockyc/manicule) routes links into flotilla's windows and groups.
+flotilla's siblings share its sidebar, config and app shell: [warden](https://github.com/lockyc/warden) — terminals, [curator](https://github.com/lockyc/curator) — browser tabs, [lector](https://github.com/lockyc/lector) — local doc sites. [Manicule](https://github.com/lockyc/manicule) routes links into flotilla's windows and groups.
 
 ## Development
 
@@ -189,11 +134,7 @@ just gate     # format check, clippy, tests
 just build    # release .app bundle
 ```
 
-Connecting a Google account needs an OAuth client (Desktop app type, `drive.metadata.readonly`
-scope, in a Cloud project with the Google Drive API enabled) baked in at build time: set
-`FLOTILLA_GOOGLE_CLIENT_ID` and `FLOTILLA_GOOGLE_CLIENT_SECRET` in the environment, or put them as
-`KEY=value` lines in `~/.config/flotilla/google-client.env`. A build without them works, with
-**Connect Google Account…** disabled. Conventions and the release process: [CLAUDE.md](CLAUDE.md).
+Connecting a Google account needs an OAuth client (Desktop app type, `drive.metadata.readonly` scope, in a Cloud project with the Google Drive API enabled) baked in at build time: set `FLOTILLA_GOOGLE_CLIENT_ID` and `FLOTILLA_GOOGLE_CLIENT_SECRET` in the environment, or put them as `KEY=value` lines in `~/.config/flotilla/google-client.env`. A build without them works, with **Connect Google Account…** disabled. Conventions and the release process: [CLAUDE.md](CLAUDE.md).
 
 ## License
 
