@@ -19,7 +19,7 @@
 //! [`Group::store`]. A tab or group moved to another level re-resolves, and so takes its new
 //! place's store unless it sets its own.
 
-use crate::identity::{doc_key, fnv1a, head_key, identity, listed, tab_id, DocKey};
+use crate::identity::{doc_key, fnv1a, head_key, identity, listed, names_place, tab_id, DocKey};
 use crate::nav::parse_group_url;
 use config_core::session::resolve;
 use serde::{Deserialize, Serialize};
@@ -186,21 +186,30 @@ pub struct Workspace {
     /// window. The session keeps them, and the first rebase onto windows applies them.
     pub stray_active: BTreeMap<String, TabId>,
     /// The detached tab the last operation activated, whose window the shell is to raise.
-    raise: Pending,
+    raise: Pending<TabId>,
+    /// The open tab the last link raised and that link, when it names a place in the page
+    /// ([`names_place`]): the shell is to take the tab there.
+    visit: Pending<(TabId, Url)>,
 }
 
 /// A request waiting for the shell, not part of the workspace's value: two workspaces differing
 /// only in it are equal.
-#[derive(Clone, Debug, Default)]
-struct Pending(Option<TabId>);
+#[derive(Clone, Debug)]
+struct Pending<T>(Option<T>);
 
-impl PartialEq for Pending {
+impl<T> Default for Pending<T> {
+    fn default() -> Self {
+        Self(None)
+    }
+}
+
+impl<T> PartialEq for Pending<T> {
     fn eq(&self, _: &Self) -> bool {
         true
     }
 }
 
-impl Eq for Pending {}
+impl<T> Eq for Pending<T> {}
 
 /// What opening a URL did; either way the tab is now active in its window.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -585,9 +594,21 @@ impl Workspace {
         self.raise.0.take()
     }
 
+    /// The tab a link raised since the last call and the link, if it names a place in the page.
+    /// Cleared by the call.
+    pub fn take_visit(&mut self) -> Option<(TabId, Url)> {
+        self.visit.0.take()
+    }
+
     fn raise(&mut self, id: TabId) -> Opened {
         self.activate(&id);
         Opened::Raised(id)
+    }
+
+    /// [`Self::raise`] for a tab that has the document `link` names open already.
+    fn raise_for(&mut self, id: TabId, link: &Url) -> Opened {
+        self.visit.0 = names_place(link).then(|| (id.clone(), link.clone()));
+        self.raise(id)
     }
 
     /// Opens `url` as a new group head in the window's store at the end of window `window`.
@@ -602,7 +623,7 @@ impl Workspace {
     pub(crate) fn new_group_in(&mut self, window: &str, url: &Url, store: &str) -> Option<Opened> {
         let wi = self.window_index(window)?;
         if let Some(id) = self.open_doc(&identity(store, url)) {
-            return Some(self.raise(id));
+            return Some(self.raise_for(id, url));
         }
         let head = tab(url, url.as_str(), store, false);
         let id = head.id.clone();
@@ -632,7 +653,7 @@ impl Workspace {
             .open_doc(&key)
             .or_else(|| self.listed_in(wi, gi, &key, None))
         {
-            return Some(self.raise(id));
+            return Some(self.raise_for(id, url));
         }
         let mut t = tab(url, url.as_str(), &store, false);
         t.session = own_session(&store, self.place_store(wi, gi));
@@ -657,7 +678,7 @@ impl Workspace {
             .open_doc(&key)
             .or_else(|| self.listed_in(wi, None, &key, None))
         {
-            return Some(self.raise(id));
+            return Some(self.raise_for(id, url));
         }
         let t = tab(url, url.as_str(), &store, false);
         let id = t.id.clone();
@@ -1076,7 +1097,7 @@ impl Workspace {
         };
         let store = self.windows[wi].store.clone();
         if let Some(id) = self.open_doc(&identity(&store, &url)) {
-            self.activate(&id);
+            self.raise_for(id.clone(), &url);
             self.dismiss_incoming(&incoming_id(link));
             return Some(Handed::Raised(id));
         }
@@ -2592,6 +2613,37 @@ mod tests {
         assert_eq!(w.windows[1].groups[0].head.id, g);
         assert_eq!(w.windows[1].active, Some(g));
         assert!(queue(&w, "V").is_empty());
+    }
+
+    /// Two links to two tabs of one spreadsheet: one open document, taken to the second's tab,
+    /// by whichever way the link arrives.
+    #[test]
+    fn a_link_to_another_place_in_an_open_document_takes_its_tab_there() {
+        let sheet = |gid: u32| {
+            Url::parse(&format!(
+                "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUv/edit#gid={gid}"
+            ))
+            .unwrap()
+        };
+        let (mut w, h) = fleet();
+        let m = id(w.open_from(&h, &sheet(23)).unwrap());
+        assert_eq!(w.take_visit(), None, "a new tab opens at its link");
+        let want = Some((m.clone(), sheet(77)));
+        assert_eq!(
+            w.receive("V", None, sheet(77).as_str()),
+            Some(Handed::Raised(m.clone()))
+        );
+        assert_eq!(w.take_visit(), want);
+        assert_eq!(w.take_visit(), None);
+        assert_eq!(w.open_from(&h, &sheet(77)), Some(Opened::Raised(m.clone())));
+        assert_eq!(w.take_visit(), want);
+        assert_eq!(w.new_group(W, &sheet(77)), Some(Opened::Raised(m.clone())));
+        assert_eq!(w.take_visit(), want);
+        // A link to the document as a whole leaves the tab where the user has it.
+        let mut whole = sheet(0);
+        whole.set_fragment(None);
+        assert_eq!(w.open_from(&h, &whole), Some(Opened::Raised(m)));
+        assert_eq!(w.take_visit(), None);
     }
 
     #[test]

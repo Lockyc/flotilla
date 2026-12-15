@@ -1,6 +1,7 @@
 //! Document identity: which open document a URL is, so a document is open at most once.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use url::Url;
 
 /// A document, scoped to the store (profile) it is open in.
@@ -230,6 +231,35 @@ const NOISE_PARAMS: &[&str] = &["usp", "pli", "authuser", "ouid", "resourcekey"]
 /// (`?tab=t.0`) and the account segment (`/u/<n>`).
 const GOOGLE_NOISE_PARAMS: &[&str] = &["tab"];
 
+/// The query params that name a place in a Google document: a Doc's tab, a Sheet's tab, a slide.
+/// Its editors write the last two in the query, the fragment or both.
+const GOOGLE_PLACE_PARAMS: &[&str] = &["tab", "gid", "slide"];
+
+/// The place in its page `url` names, as key and value: its fragment's parts (`#gid=23`,
+/// `#heading=h.x`, a bare `#section`), and on a Google page its [`GOOGLE_PLACE_PARAMS`] where the
+/// fragment does not set them.
+fn place(url: &Url) -> BTreeMap<String, String> {
+    let query = url
+        .query_pairs()
+        .filter(|(k, _)| google_host(url) && GOOGLE_PLACE_PARAMS.contains(&k.as_ref()));
+    let fragment = url::form_urlencoded::parse(url.fragment().unwrap_or("").as_bytes());
+    query
+        .chain(fragment)
+        .map(|(k, v)| (k.into(), v.into()))
+        .collect()
+}
+
+/// Whether `link` names a place in its page (a Sheet's tab, a heading), not only the page.
+pub fn names_place(link: &Url) -> bool {
+    !place(link).is_empty()
+}
+
+/// Whether a tab showing `current`, the page `link` opens, is at the place `link` names already.
+pub fn at_place(current: &Url, link: &Url) -> bool {
+    let at = place(current);
+    place(link).iter().all(|(k, v)| at.get(k) == Some(v))
+}
+
 /// The app name a Google page appends to its title.
 const GOOGLE_APP_TITLES: &[&str] = &[
     " - Google Drive",
@@ -384,6 +414,63 @@ mod tests {
             assert_eq!(key("default", &u), None, "{u}");
         }
         assert_eq!(id_of("https://docs.google.com/open?id=O1"), None);
+    }
+
+    #[test]
+    fn a_link_names_a_place_by_tab_slide_or_fragment() {
+        let sheet = format!("https://docs.google.com/spreadsheets/d/{ID}/edit");
+        let doc = format!("https://docs.google.com/document/d/{ID}/edit");
+        let slides = format!("https://docs.google.com/presentation/d/{ID}/edit");
+        let url = |s: &str| Url::parse(s).unwrap();
+        for (link, names) in [
+            (sheet.clone(), false),
+            (format!("{sheet}?usp=sharing"), false),
+            (format!("{sheet}#"), false),
+            (format!("{sheet}#gid=23"), true),
+            (format!("{sheet}?gid=23"), true),
+            (format!("{doc}?tab=t.0"), true),
+            (format!("{doc}#heading=h.x"), true),
+            (format!("{slides}#slide=id.p"), true),
+            ("https://example.com/a#part".into(), true),
+            ("https://example.com/a?tab=2".into(), false),
+        ] {
+            assert_eq!(names_place(&url(&link)), names, "{link}");
+        }
+        for (current, link, at) in [
+            (
+                format!("{sheet}?gid=23#gid=23"),
+                format!("{sheet}#gid=23"),
+                true,
+            ),
+            (
+                format!("{sheet}?gid=23#gid=23"),
+                format!("{sheet}#gid=77"),
+                false,
+            ),
+            (
+                format!("{sheet}?gid=23#gid=77"),
+                format!("{sheet}#gid=77"),
+                true,
+            ),
+            (sheet.clone(), format!("{sheet}#gid=77"), false),
+            (
+                format!("{doc}?tab=t.0#heading=h.x"),
+                format!("{doc}?tab=t.0"),
+                true,
+            ),
+            (
+                format!("{doc}?tab=t.0"),
+                format!("{doc}?tab=t.0#heading=h.x"),
+                false,
+            ),
+            (format!("{doc}?tab=t.0"), doc.clone(), true),
+        ] {
+            assert_eq!(
+                at_place(&url(&current), &url(&link)),
+                at,
+                "{current} {link}"
+            );
+        }
     }
 
     #[test]

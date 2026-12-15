@@ -4,13 +4,14 @@
 //! config window (and so the workspace window) by title.
 
 use crate::state::AppState;
-use flotilla_core::identity::{identity, is_tab_id, page_title};
+use flotilla_core::identity::{at_place, identity, is_tab_id, page_title};
 use flotilla_core::model::{Opened, TabId, WindowWs, Workspace};
 use flotilla_core::nav::{self, Decision};
 use shell_core::compositing::HoleRect;
 use shell_core::label::{child_label, window_of};
 use shell_core::web::content::{
-    close_content_webview, create_content_webview, ContentHooks, ContentSpec, LinkOrigin,
+    close_content_webview, create_content_webview, navigate_to, ContentHooks, ContentSpec,
+    LinkOrigin,
 };
 use shell_core::windows::WindowSet;
 use std::collections::{HashMap, HashSet};
@@ -205,6 +206,26 @@ pub fn changed(app: &AppHandle) {
     sync(app);
     crate::detach::reconcile(app);
     crate::persist::mark_dirty(app);
+    let visit = app.state::<AppState>().ws.lock().unwrap().take_visit();
+    if let Some((id, link)) = visit {
+        go_to(app, id, link, 0);
+    }
+}
+
+/// Takes open tab `id` to the place in its document that `link` names, unless it is there. A tab
+/// whose webview is still to be built is tried again on later turns, as [`retry_window`] does.
+fn go_to(app: &AppHandle, id: TabId, link: Url, turn: u32) {
+    if let Some(wv) = webview_of(app, &id) {
+        if wv.url().is_ok_and(|current| at_place(&current, &link)) {
+            return;
+        }
+        if let Err(e) = navigate_to(&wv.window(), wv.label(), &link) {
+            notice(app, format!("Couldn't open {link}: {e}"));
+        }
+    } else if turn < WAIT_TURNS {
+        let later = app.clone();
+        crate::defer(app, move || go_to(&later, id, link, turn + 1));
+    }
 }
 
 /// Brings every open window's content webviews in line with the workspace ([`plan`]), closing a

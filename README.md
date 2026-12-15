@@ -25,7 +25,7 @@ Paste a Drive folder or document link into the field at the top of the sidebar (
 ## Features
 
 - **Groups form as you work.** Any tab can head a group, and a document link clicked in any tab of a group opens as a member of that group, with no setup. Every group and document is kept in the [config](#configuration), where it can also be edited by hand.
-- **Each document is open once.** Opening a document that is already open, in any group or window, brings up the existing tab instead of a second copy.
+- **Each document is open once.** Opening a document that is already open, in any group or window, brings up the existing tab instead of a second copy, at the sheet, slide or heading the link names.
 - **Windows.** Each window holds its own groups. **Window ▸ New Window…** (**⌥⌘N**) adds one; right-click a window's title row to rename, recolour or delete it. A closed window stays in the **Window** menu and reopens as it was.
 - **Pop out** any tab into its own window (**⌘⇧O**); closing that window (**⌘W**) puts the tab back in its group.
 - **The sidebar** marks each document as a Doc, Sheet, Slides deck, Form or Drive folder, and search covers every group. Right-click a row, or use the **Group** menu, to rename, move, re-home or remove it; drag a document onto another group to move it there. Collapse the sidebar (**⌃⌘S**) and rest the pointer on the window's left edge to slide it back in.
