@@ -459,6 +459,7 @@ fn build_app_menu(
             app_name: "flotilla",
             windows,
             toggle_sidebar: true,
+            cycle_digits,
         },
         env!("CARGO_PKG_VERSION"),
         env!("BUILD_GIT_SHA"),
@@ -467,7 +468,9 @@ fn build_app_menu(
     let reload = MenuItemBuilder::with_id(id(&Action::ReloadTab), "Reload Tab")
         .accelerator(shell_core::menu::ACCEL_RELOAD_TAB)
         .build(app)?;
-    let tabs_menu = shell_core::menu::build_tab_menu(app, &spine, cycle_digits, &[&[&reload]])?;
+    let view_menu = shell_core::menu::build_view_menu(app, &spine, &[])?;
+    let tabs_menu =
+        shell_core::menu::build_tab_menu(app, &spine, cycle_digits, &[], &[&[&reload]])?;
 
     let mut group = group_items(app, ms, None, Some(&spine.close_tab), Some(unload_all))?;
     group.extend(google_items(app, accounts)?);
@@ -479,6 +482,7 @@ fn build_app_menu(
         .items(&[
             &spine.submenus[0], // App
             &spine.edit,
+            &view_menu,
             &tabs_menu,
             &group_menu,
             &spine.submenus[1], // Config
@@ -605,6 +609,7 @@ pub fn refresh(app: &AppHandle) {
     match build_app_menu(app, &group, &unload_all, &windows, &accounts) {
         Ok(menu) => {
             let _ = app.set_menu(menu);
+            let _ = shell_core::menu::hide_aliases(app, &[]);
         }
         // Not built: the next push tries again.
         Err(_) => invalidate(app),
